@@ -1,4 +1,5 @@
-function res = run_sim(P)
+1;
+function simulate(P)
   [t, S] = integrate(P);
   render_frames(t, S, P);
 end
@@ -19,7 +20,7 @@ function [t, S] = integrate(P)
     s_full = rk4_step(S_curr, dt, P);
     s_half = rk4_step(rk4_step(S_curr, dt/2, P), dt/2, P);
 
-    delta = max(abs(s_full - s_half));
+    delta = max(abs(s_full - s_half)) / 15;
 
     if delta > P.tol
       dt = dt / 2;
@@ -52,24 +53,32 @@ function [Fv, Fn, M] = ring_forces(v, va, P)
 end
 
 function S1 = rk4_step(S, dt, P)
-  %% TODO: сделать реальзый RK4
+  k1 = state_derivative(S, P);
+  k2 = state_derivative(S + dt*k1/2, P);
+  k3 = state_derivative(S + dt*k2/2, P);
+  k4 = state_derivative(S + dt*k3, P);
 
-  x = S(1);
-  y = S(2);
-  a = S(3); %% угол поворота
+  S1 = S + dt/6 * (k1 + 2*k2 + 2*k3 + k4);
+end
+
+function ds = state_derivative(S, P)
   vx = S(4);
   vy = S(5);
-  va = S(6); %% угловая скорость
+  va = S(6);
 
-  v = hypot(vx, vy); %% гипотенуза
-  if v < 1e-12, ev = [1;0]; en = [0;1];
-  else          ev = [vx; vy]/v; en = [-vy; vx]/v; end
+  v = hypot(vx, vy);
+  if v < 1e-12
+    ev = [1; 0];
+    en = [0; 1];
+  else
+    ev = [vx; vy] / v;
+    en = [-vy; vx] / v;
+  end
 
   [Fv, Fn, M] = ring_forces(v, va, P);
   Flab = Fv*ev + Fn*en;
 
   ds = [vx; vy; va; Flab(1)/P.m; Flab(2)/P.m; M/P.Iz];
-  S1 = S + ds*dt;
 end
 
 
@@ -128,4 +137,4 @@ P.frames_dir = "frames";
 P.num_frames = 100;
 P.frame_size = [1000, 300];
 
-run_sim(P);
+simulate(P);
