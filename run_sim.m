@@ -88,14 +88,18 @@ function render_frames(t, S, P)
   for k = 1:P.num_frames
     clf; hold on;
 
-    axis([-10 10 -10 100]);
-
-    ## plot(28 + rad*cos(th), rad*sin(th), '-', 'color', [0.2 0.3 0.8]);
+    axis equal;
+    xlim([-1 6]); ylim([-1 1]);
 
     if k > 1
       plot(xl(1:k), yl(1:k), '-');
     end
 
+    plot(xl(k) + P.r*cos(th), yl(k) + P.r*sin(th), '-', 'color', [0.2 0.3 0.8]);
+    plot([xl(k) xl(k) + P.r*cos(al(k))], [yl(k) yl(k) + P.r*sin(al(k))], '-', 'color', [0.2 0.3 0.8]);
+
+    ## set(gca, 'position', [0.03 0.03 0.9 0.9]);
+    set(gcf, 'position', [100 100 P.frame_size]);
     print('-dpng', '-r100', sprintf('%s/f%04d.png', fdir, k));
     hold off;
   end
@@ -103,7 +107,7 @@ end
 
 
 P = struct();
-P.S0 = [0, 0, 0, 0, 1, 2]; # x, y, a, vx, vy, va
+P.S0 = [0, 0, 0, 1, 0, 2]; # x, y, a, vx, vy, va
 P.h = 0.055;
 P.dt0 = 0.01;
 P.max_time = 50;
@@ -116,11 +120,12 @@ P.r = 0.0625;
 P.m = 19.96;
 P.g = 9.81;
 P.Iz = 0.19;
-P.mu0  = 0.001;
+P.mu0  = 0.01;
 P.beta = 0.12;
 P.gamma = 0.3;
 P.uref = 1;
 P.frames_dir = "frames";
 P.num_frames = 100;
+P.frame_size = [1000, 300];
 
 run_sim(P);
