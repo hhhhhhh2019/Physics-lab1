@@ -3,6 +3,8 @@
 \usepackage{fontspec}
 \usepackage[English, Russian]{babel}
 \usepackage{booktabs}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
 
 \setmainfont{SF Pro}
 \setsansfont{SF Pro}
@@ -19,6 +21,69 @@
 	\titlepage{}
 \end{frame}
 
-\begin{frame}
+\begin{frame}{Не предполагается к показу}
+	Есть лед, на нем скользящая и вращающаяся шайба. Шайба контактирует со льдом лишь узкой полоской.
 
+	Т.к. шайба не плоская, центр масс имеет некоторую высоту, поэтому трение об лед наклоняет шайбу, из-за чего давление становиться неравномерным.
+	Да и из-за вращения шайбы скорость ее точек разные, поэтому трение считается вообще как-то ненормально.
+
+	А еще трение передней и задней частями шайбы отличаются, так как шайба сама немного царапает лед, лед немного плавиться и т.п. Тут точного понимания какое именно трение будет нету, так как количество факторов невероятно огромно.
+
+	Детально рассказывать не буду так как это долго и не интересно, просто жонглирование формулами.
 \end{frame}
+
+\begin{frame}
+	\begin{tikzpicture}[
+			scale=1.6,
+			line cap=round,
+			line join=round
+		]
+
+		\def\xRad{1.25};
+		\def\yRad{0.5};
+		\def\height{0.75};
+		\def\sxRad{\xRad*0.5};
+		\def\syRad{\yRad*0.5};
+
+		\draw (0,0) ellipse ({\xRad} and {\yRad});
+
+		\draw          (-\xRad,-\height) arc[start angle = 180, end angle = 360, x radius = \xRad, y radius = \yRad];
+		\draw [dashed] (-\xRad,-\height) arc[start angle = 180, end angle =   0, x radius = \xRad, y radius = \yRad];
+
+		\draw (0,-\height-0.1) ellipse ({\sxRad} and {\syRad});
+
+		\draw (-\xRad, 0) -- (-\xRad, -\height);
+		\draw (\xRad, 0) -- (\xRad, -\height);
+
+		\draw [->, red, very thick] (0, -\height-\yRad-0.25) arc[start angle = 270, end angle = 380, x radius = \xRad+0.25, y radius = \yRad+0.25];
+
+		\draw [->, blue, very thick] (0, -\height/2) -- (2, -\height/2);
+	\end{tikzpicture}
+\end{frame}
+
+\begin{frame}
+	\begin{gather*}
+		p(\varphi) = \frac{m g}{2 \pi r}\left(1 + \frac{2 \mu_0 h}{r} \cos \varphi \right)
+		\\
+		\mu (\varphi, u) = \mu_0 \left( \frac{u_{ref}}{u + u_s} \right)^{\gamma} (1 - \beta \cos \varphi)
+		\\
+		\mathbf{F}_{\text{т}} = -\int_{0}^{2\pi}{\mu p \mathbf{e}_\tau(\varphi) d\varphi}
+		\\
+		\mathbf{e}_\tau(\varphi) \text{ --- } \text{касательная к точке}
+	\end{gather*}
+
+	где $\varphi$ - угол точки по направлению движения, r - радиус кольца касания, $\beta$ - параметр асимметрии, $u_{\text{ref}} = 1 \frac{\text{м}}{\text{с}}$, $\gamma$ - коэф. зависимости терния от скорости.
+\end{frame}
+
+\begin{frame}
+	рассматривать будем 2 ситуации:
+
+	\item{Стакан} $\text{---}$ $\beta = 0$, $\gamma = 0$
+	\item{Камень на льду} $\text{---}$ $\beta = 0.5$, $\gamma = 0.35$
+\end{frame}
+
+\end{document}
+
+% Local Variables:
+% TeX-engine: luatex
+% End:
