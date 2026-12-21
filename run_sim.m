@@ -6,26 +6,28 @@ end
 
 function [t, S] = integrate(P)
   t = 0;
-  S = P.S0(:);
+  S = P.S0(:).';
   dt = P.dt0;
 
-  while t(end) < P.max_time && h > P.min_h
+  while t(end) < P.max_time && dt > P.min_dt
     if t(end) + dt > P.max_time
       dt = P.max_time - t(end);
     end
 
-    s_full = rk4_step(S(end), dt, P);
-    s_half = rk4_step(rk4_step(S(end), dt/2, P), dt/2, P);
+    S_curr = S(end,:).';
+
+    s_full = rk4_step(S_curr, dt, P);
+    s_half = rk4_step(rk4_step(S_curr, dt/2, P), dt/2, P);
 
     delta = max(abs(s_full - s_half));
 
     if delta > P.tol
-      h = h / 2;
+      dt = dt / 2;
       continue;
     end
 
-    t(end+1,1) = t(end) + h;
-    S(end+1,:) = s_half;
+    t(end+1,1) = t(end) + dt;
+    S(end+1,:) = s_half.';
   end
 end
 
@@ -37,19 +39,19 @@ function [Fv, Fn, M] = ring_forces(v, va, P)
   s = sin(phi); c = cos(phi);
 
   ur = va * P.r;
-  uv = v + ur*s;
-  un = v + un*c;
+  uv = v - ur*s;
+  un =     ur*c;
   u = hypot(uv, un);
 
-  p = P.m * P.g / (2*pi * P.r) * (1 + 2 * P.mu0 * dt / P.r * c);
+  p = P.m * P.g / (2*pi * P.r) * (1 + 2 * P.mu0 * P.h / P.r * c);
   mu = P.mu0 * (P.uref ./ u).^P.gamma .* (1 - P.beta * c);
 
   Fv = -P.r  * sum(w .* mu .* p .* uv ./ u);
   Fn = -P.r  * sum(w .* mu .* p .* un ./ u);
-  M = -P.r^2 * sum(w .* mu .* p .*);
+  M = -P.r^2 * sum(w .* mu .* p .* (-s .* uv + c .* un) ./ u);
 end
 
-function [S'] = tk4_step(S, dt, P)
+function S1 = rk4_step(S, dt, P)
   %% TODO: сделать реальзый RK4
 
   x = S(1);
@@ -66,11 +68,59 @@ function [S'] = tk4_step(S, dt, P)
   [Fv, Fn, M] = ring_forces(v, va, P);
   Flab = Fv*ev + Fn*en;
 
-  ds = [vx; vy; om; Flab(1)/P.m; Flab(2)/P.m; M/P.Iz];
-  S' = S + ds*dt;
+  ds = [vx; vy; va; Flab(1)/P.m; Flab(2)/P.m; M/P.Iz];
+  S1 = S + ds*dt;
 end
 
 
 function render_frames(t, S, P)
+  fdir = P.frames_dir;
+  if ~exist(fdir,'dir'), mkdir(fdir); end
 
+  tl = linspace(0, t(end), P.num_frames);
+
+  xl = interp1(t, S(:,1), tl);
+  yl = interp1(t, S(:,2), tl);
+  al = interp1(t, S(:,3), tl);
+
+  th = linspace(0, 2*pi, 128);
+
+  for k = 1:P.num_frames
+    clf; hold on;
+
+    axis([-10 10 -10 100]);
+
+    ## plot(28 + rad*cos(th), rad*sin(th), '-', 'color', [0.2 0.3 0.8]);
+
+    if k > 1
+      plot(xl(1:k), yl(1:k), '-');
+    end
+
+    print('-dpng', '-r100', sprintf('%s/f%04d.png', fdir, k));
+    hold off;
+  end
 end
+
+
+P = struct();
+P.S0 = [0, 0, 0, 0, 1, 2]; # x, y, a, vx, vy, va
+P.h = 0.055;
+P.dt0 = 0.01;
+P.max_time = 50;
+P.min_dt = 0.0001;
+P.tol = 0.0001;
+N = 128;
+P.phi_quad = linspace(0, 2*pi, N+1)(1:N);
+P.w_quad = (2*pi/N)*ones(1,N);
+P.r = 0.0625;
+P.m = 19.96;
+P.g = 9.81;
+P.Iz = 0.19;
+P.mu0  = 0.001;
+P.beta = 0.12;
+P.gamma = 0.3;
+P.uref = 1;
+P.frames_dir = "frames";
+P.num_frames = 100;
+
+run_sim(P);
