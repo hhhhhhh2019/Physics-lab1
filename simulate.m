@@ -1,4 +1,3 @@
-1;
 function simulate(P)
   [t, S] = integrate(P);
   render_frames(t, S, P);
@@ -29,6 +28,10 @@ function [t, S] = integrate(P)
 
     t(end+1,1) = t(end) + dt;
     S(end+1,:) = s_half.';
+
+    if hypot(S(end,4), S(end,5)) < P.min_v
+      break;
+    end
   end
 end
 
@@ -129,6 +132,7 @@ P.h = 0.055;
 P.dt0 = 0.01;
 P.max_time = 50;
 P.min_dt = 0.0001;
+P.min_v = 0.01;
 P.tol = 0.0001;
 N = 128;
 P.phi_quad = linspace(0, 2*pi, N+1)(1:N);
@@ -142,7 +146,7 @@ P.beta = 0.12;
 P.gamma = 0.3;
 P.uref = 1;
 P.frames_dir = "frames";
-P.num_frames = 408;
+P.num_frames = 400;
 P.frame_size = [1000, 360];
 
 simulate(P);
