@@ -65,9 +65,11 @@
 	\begin{gather*}
 		p(\varphi) = \frac{m g}{2 \pi r}\left(1 + \frac{2 \mu_0 h}{r} \cos \varphi \right)
 		\\
-		\mu (\varphi, u) = \mu_0 \left( \frac{u_{ref}}{u + u_s} \right)^{\gamma} (1 - \beta \cos \varphi)
+		\mu (\varphi, u) = \mu_0 \left( \frac{v_{ref}}{v} \right)^{\gamma} (1 - \beta \cos \varphi)
 		\\
-		\mathbf{F}_{\text{т}} = -\int_{0}^{2\pi}{\mu p \mathbf{e}_\tau(\varphi) d\varphi}
+		\mathbf{F}_{\text{т}} = -\int_{0}^{2\pi}{\mu p \mathbf{e}_\tau(\varphi) r d\varphi}
+		\\
+		\mathbf{M}_z = -\int_{0}^{2\pi}{\mu p \mathbf{e}_\tau(\varphi) r^2 d\varphi}
 		\\
 		\mathbf{e}_\tau(\varphi) \text{ --- } \text{касательная к точке}
 	\end{gather*}
