@@ -74,10 +74,14 @@ end
 
 
 function render_frames(t, S, P)
+  set(0, 'defaultfigurevisible', 'off');
+
   fdir = P.frames_dir;
   if ~exist(fdir,'dir'), mkdir(fdir); end
 
   tl = linspace(0, t(end), P.num_frames);
+
+  printf("\nall time: %f, dt: %f, fps: %f\n", t(end), t(end)/P.num_frames, P.num_frames/t(end));
 
   xl = interp1(t, S(:,1), tl);
   yl = interp1(t, S(:,2), tl);
@@ -89,7 +93,9 @@ function render_frames(t, S, P)
     clf; hold on;
 
     axis equal;
-    xlim([-1 6]); ylim([-1 1]);
+    xlim([-1 6]); ylim([-1.26 1.26]);
+    axis off;
+    set(gca, 'position', [0 0 1 1]);
 
     if k > 1
       plot(xl(1:k), yl(1:k), '-');
@@ -98,11 +104,13 @@ function render_frames(t, S, P)
     plot(xl(k) + P.r*cos(th), yl(k) + P.r*sin(th), '-', 'color', [0.2 0.3 0.8]);
     plot([xl(k) xl(k) + P.r*cos(al(k))], [yl(k) yl(k) + P.r*sin(al(k))], '-', 'color', [0.2 0.3 0.8]);
 
-    ## set(gca, 'position', [0.03 0.03 0.9 0.9]);
-    set(gcf, 'position', [100 100 P.frame_size]);
-    print('-dpng', '-r100', sprintf('%s/f%04d.png', fdir, k));
+    ## set(gca, 'position', [0, 0, 1, 1], 'tickdir', 'in');
+    ## set(gcf, 'position', [100 100 P.frame_size]);
+    print('-dpng', sprintf("-S%d,%d", P.frame_size(1), P.frame_size(2)), sprintf('%s/f%04d.png', fdir, k));
     hold off;
   end
+
+  printf("\nrendering finised\n");
 end
 
 
@@ -125,7 +133,9 @@ P.beta = 0.12;
 P.gamma = 0.3;
 P.uref = 1;
 P.frames_dir = "frames";
-P.num_frames = 100;
-P.frame_size = [1000, 300];
+P.num_frames = 408;
+P.frame_size = [1000, 360];
 
 run_sim(P);
+
+%% ffmpeg -framerate <check fps in octave output> -i frames/f%04d.png -c:v libx264 -pix_fmt yuv420p stone.mp4
