@@ -86,8 +86,6 @@ end
 
 
 function render_frames(t, S, P)
-  set(0, 'defaultfigurevisible', 'off');
-
   fdir = P.frames_dir;
   if ~exist(fdir,'dir'), mkdir(fdir); end
 
@@ -101,11 +99,16 @@ function render_frames(t, S, P)
 
   th = linspace(0, 2*pi, 128);
 
+  dpi = 100;
+  fig = figure();
+  ## set(fig, 'visible', 'off');
+  set(fig, 'paperunits', 'inches', 'papersize', P.frame_size / dpi, 'paperposition', [0, 0, P.frame_size / dpi]);
+
   for k = 1:P.num_frames
     clf; hold on;
 
     axis equal;
-    xlim([-1 6]); ylim([-1.26 1.26]);
+    xlim([-0 6]); ylim([-0.3 0.3]);
     axis off;
     set(gca, 'position', [0 0 1 1]);
 
@@ -116,9 +119,7 @@ function render_frames(t, S, P)
     plot(xl(k) + P.r*cos(th), yl(k) + P.r*sin(th), '-', 'color', [0.2 0.3 0.8]);
     plot([xl(k) xl(k) + P.r*cos(al(k))], [yl(k) yl(k) + P.r*sin(al(k))], '-', 'color', [0.2 0.3 0.8]);
 
-    ## set(gca, 'position', [0, 0, 1, 1], 'tickdir', 'in');
-    ## set(gcf, 'position', [100 100 P.frame_size]);
-    print('-dpng', sprintf("-S%d,%d", P.frame_size(1), P.frame_size(2)), sprintf('%s/f%04d.png', fdir, k));
+    print(fig, '-dpng', sprintf('-r%d', dpi), sprintf('%s/f%04d.png', fdir, k));
     hold off;
   end
 
@@ -126,17 +127,47 @@ function render_frames(t, S, P)
 end
 
 
+function [phi, w] = make_quad(kind, N)
+  switch kind
+         case 'trap'
+           phi = linspace(0, 2*pi, N+1)(1:N);
+           w = (2*pi/N)*ones(1,N);
+         case 'simp'
+           if mod(N,2) ~= 0
+             N = N + 1;
+           end
+           h = 2*pi/N;
+           phi = (0:N) * h;
+           w = (h/3) * [1, repmat([4, 2], 1, N/2 - 1), 4, 1];
+         case 'gl'
+           if N == 1
+             phi = pi; w = 2*pi;
+             return;
+           end
+           i = 1:N-1;
+           b = i ./ sqrt(4*i.^2 - 1);
+           J = diag(b, 1) + diag(b, -1);
+           [V, D] = eig(J);
+           x = diag(D);
+           [x, idx] = sort(x);
+           wgl = 2 * (V(1, idx).^2);
+           phi = pi * (x + 1);
+           w   = pi * wgl(:).';
+         otherwise
+           error('make_quad: неизвестный kind = %s', kind);
+  end
+end
+
+
 P = struct();
 P.S0 = [0, 0, 0, 1, 0, 2]; # x, y, a, vx, vy, va
 P.h = 0.055;
-P.dt0 = 0.01;
+P.dt0 = 0.001;
 P.max_time = 50;
-P.min_dt = 0.0001;
-P.min_v = 0.01;
-P.tol = 0.0001;
-N = 128;
-P.phi_quad = linspace(0, 2*pi, N+1)(1:N);
-P.w_quad = (2*pi/N)*ones(1,N);
+P.min_dt = 0.00001;
+P.min_v = 0.000001;
+P.tol = 1e-6;
+[P.phi_quad, P.w_quad] = make_quad('trap', 128);
 P.r = 0.0625;
 P.m = 19.96;
 P.g = 9.81;
@@ -147,7 +178,7 @@ P.gamma = 0.3;
 P.uref = 1;
 P.frames_dir = "frames";
 P.num_frames = 400;
-P.frame_size = [1000, 360];
+P.frame_size = [2000, 200];
 
 simulate(P);
 %% ffmpeg -framerate <check fps in octave output> -i frames/f%04d.png -c:v libx264 -pix_fmt yuv420p stone.mp4
