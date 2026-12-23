@@ -22,14 +22,17 @@ function [t, S] = integrate(P)
     s_half = rk4_step(rk4_step(S_curr, dt/2, P), dt/2, P);
 
     delta = max(abs(s_full - s_half)) / 15;
+    fac = 0.9*(P.tol/delta)^(1/5);
 
     if delta > P.tol
-      dt = dt / 2;
+      dt = dt * max(0.2, min(0.5, fac));
       continue;
     end
 
     t(end+1,1) = t(end) + dt;
     S(end+1,:) = s_half.';
+
+    dt = dt * min(2, max(0.5, fac));
 
     if hypot(S(end,4), S(end,5)) < P.min_v
       break;
