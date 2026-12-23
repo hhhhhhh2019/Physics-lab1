@@ -33,48 +33,75 @@
 \end{frame}
 
 \begin{frame}
-	\begin{tikzpicture}[
-			scale=1.6,
-			line cap=round,
-			line join=round
-		]
+	\begin{columns}
+		\begin{column}{0.5\textwidth}
+			\centering
+			\begin{tikzpicture}[
+					scale=1.6,
+					line cap=round,
+					line join=round,
+					baseline=0
+				]
 
-		\def\xRad{1.25};
-		\def\yRad{0.5};
-		\def\height{0.75};
-		\def\sxRad{\xRad*0.5};
-		\def\syRad{\yRad*0.5};
+				\def\xRad{1.25};
+				\def\yRad{0.5};
+				\def\height{0.75};
+				\def\sxRad{\xRad*0.5};
+				\def\syRad{\yRad*0.5};
 
-		\draw (0,0) ellipse ({\xRad} and {\yRad});
+				\draw (0,0) ellipse ({\xRad} and {\yRad});
 
-		\draw          (-\xRad,-\height) arc[start angle = 180, end angle = 360, x radius = \xRad, y radius = \yRad];
-		\draw [dashed] (-\xRad,-\height) arc[start angle = 180, end angle =   0, x radius = \xRad, y radius = \yRad];
+				\draw          (-\xRad,-\height) arc[start angle = 180, end angle = 360, x radius = \xRad, y radius = \yRad];
+				\draw [dashed] (-\xRad,-\height) arc[start angle = 180, end angle =   0, x radius = \xRad, y radius = \yRad];
 
-		\draw (0,-\height-0.1) ellipse ({\sxRad} and {\syRad});
+				\draw [dashed] (0,-\height-0.1) ellipse ({\sxRad} and {\syRad});
 
-		\draw (-\xRad, 0) -- (-\xRad, -\height);
-		\draw (\xRad, 0) -- (\xRad, -\height);
+				\draw (-\xRad, 0) -- (-\xRad, -\height);
+				\draw (\xRad, 0) -- (\xRad, -\height);
 
-		\draw [->, red, very thick] (0, -\height-\yRad-0.25) arc[start angle = 270, end angle = 380, x radius = \xRad+0.25, y radius = \yRad+0.25];
+				\draw [->, red, very thick] (0, -\height-\yRad-0.25) arc[start angle = 270, end angle = 380, x radius = \xRad+0.25, y radius = \yRad+0.25];
 
-		\draw [->, blue, very thick] (0, -\height/2) -- (2, -\height/2);
-	\end{tikzpicture}
+				\draw [->, blue, very thick] (0, -\height/2) -- (2, -\height/2);
+			\end{tikzpicture}
+		\end{column}
+
+		\begin{column}{0.5\textwidth}
+			\centering
+			\begin{tikzpicture}[
+					scale=1.6,
+					line cap=round,
+					line join=round,
+					baseline=0
+				]
+
+				\def\xRad{1.25};
+				\def\yRad{0.5};
+				\def\height{0.75};
+				\def\sxRad{\xRad*0.5};
+				\def\syRad{\yRad*0.5};
+
+				\draw (-\xRad, 0) rectangle (\xRad, -\height);
+				\draw (\sxRad, -\height) -- (\sxRad, -\height-0.1);
+				\draw (-\sxRad, -\height) -- (-\sxRad, -\height-0.1);
+			\end{tikzpicture}
+		\end{column}
+	\end{columns}
 \end{frame}
 
 \begin{frame}
 	\begin{gather*}
 		p(\varphi) = \frac{m g}{2 \pi r}\left(1 + \frac{2 \mu_0 h}{r} \cos \varphi \right)
 		\\
-		\mu (\varphi, u) = \mu_0 \left( \frac{v_{ref}}{v} \right)^{\gamma} (1 - \beta \cos \varphi)
+		\mu (\varphi, u) = \mu_0 \left( \frac{1}{u} \right)^{\gamma} (1 - \beta \cos \varphi)
 		\\
-		\mathbf{F}_{\text{т}} = -\int_{0}^{2\pi}{\mu p \mathbf{e}_\tau(\varphi) r d\varphi}
+		\mathbf{F}_{\text{т}} = -\int_{0}^{2\pi}{\mu p \vec{e}_\tau(\varphi) r d\varphi}
 		\\
-		\mathbf{M}_z = -\int_{0}^{2\pi}{\mu p \mathbf{e}_\tau(\varphi) r^2 d\varphi}
+		\mathbf{M}_z = -\int_{0}^{2\pi}{\mu p \lvert \vec{e}_\tau(\varphi) \rvert r^2 d\varphi}
 		\\
-		\mathbf{e}_\tau(\varphi) \text{ --- } \text{касательная к точке}
+		\vec{e}_\tau(\varphi) \text{ --- } \text{касательная к точке}
 	\end{gather*}
 
-	где $\varphi$ - угол точки по направлению движения, r - радиус кольца касания, $\beta$ - параметр асимметрии, $u_{\text{ref}} = 1 \frac{\text{м}}{\text{с}}$, $\gamma$ - коэф. зависимости терния от скорости.
+	где $\varphi$ - угол точки по направлению движения, r - радиус кольца касания, $\beta$ - параметр асимметрии, $\gamma$ - коэф. зависимости терния от скорости.
 \end{frame}
 
 \begin{frame}
@@ -88,4 +115,5 @@
 
 % Local Variables:
 % TeX-engine: luatex
+% TeX-master: t
 % End:
