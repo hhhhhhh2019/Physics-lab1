@@ -84,6 +84,28 @@ function ds = state_derivative(S, P)
   ds = [vx; vy; va; Flab(1)/P.m; Flab(2)/P.m; M/P.Iz];
 end
 
+function [xlimv, ylimv] = make_limits(xl, yl, P)
+  xmin = min(xl) - P.r;
+  xmax = max(xl) + P.r;
+  ymin = min(yl) - P.r;
+  ymax = max(yl) + P.r;
+
+  w = xmax - xmin;
+  h = ymax - ymin;
+
+  cx = 0.5 * (xmin + xmax);
+  cy = 0.5 * (ymin + ymax);
+
+  target = P.frame_size(1) / P.frame_size(2);
+  if w / h < target
+    w = target * h;
+  else
+    h = w / target;
+  end
+
+  xlimv = cx + [-w/2, w/2];
+  ylimv = cy + [-h/2, h/2];
+end
 
 function render_frames(t, S, P)
   fdir = P.frames_dir;
@@ -99,18 +121,24 @@ function render_frames(t, S, P)
 
   th = linspace(0, 2*pi, 128);
 
+  [xlimv, ylimv] = make_limits(xl, yl, P);
+
   dpi = 100;
   fig = figure();
-  ## set(fig, 'visible', 'off');
+  set(fig, 'visible', 'off');
   set(fig, 'paperunits', 'inches', 'papersize', P.frame_size / dpi, 'paperposition', [0, 0, P.frame_size / dpi]);
 
   for k = 1:P.num_frames
     clf; hold on;
+    printf("%d\n", k);
 
     axis equal;
-    xlim([-0 6]); ylim([-0.3 0.3]);
-    axis off;
-    set(gca, 'position', [0 0 1 1]);
+    xlim(xlimv); ylim(ylimv);
+    ## axis off;
+    box on;
+    set(gca, 'tickdir', 'in');
+    set(gca, 'xaxislocation', 'bottom', 'yaxislocation', 'left');
+    set(gca, 'position', [0.05 0.12 0.93 0.86]);
 
     if k > 1
       plot(xl(1:k), yl(1:k), '-');
@@ -122,6 +150,8 @@ function render_frames(t, S, P)
     print(fig, '-dpng', sprintf('-r%d', dpi), sprintf('%s/f%04d.png', fdir, k));
     hold off;
   end
+
+  printf("\fps: %f\n", P.num_frames/t(end));
 
   printf("\nrendering finised\n");
 end
@@ -160,14 +190,14 @@ end
 
 
 P = struct();
-P.S0 = [0, 0, 0, 1, 0, 2]; # x, y, a, vx, vy, va
+P.S0 = [0, 0, 0, 2, 0, 2]; # x, y, a, vx, vy, va
 P.h = 0.055;
-P.dt0 = 0.001;
+P.dt0 = 0.01;
 P.max_time = 50;
-P.min_dt = 0.00001;
-P.min_v = 0.000001;
+P.min_dt = 0.001;
+P.min_v = 0.001;
 P.tol = 1e-6;
-[P.phi_quad, P.w_quad] = make_quad('trap', 128);
+[P.phi_quad, P.w_quad] = make_quad('simp', 128);
 P.r = 0.0625;
 P.m = 19.96;
 P.g = 9.81;
@@ -177,8 +207,8 @@ P.beta = 0.12;
 P.gamma = 0.3;
 P.uref = 1;
 P.frames_dir = "frames";
-P.num_frames = 400;
-P.frame_size = [2000, 200];
+P.num_frames = 100;
+P.frame_size = [1500, 200];
 
 simulate(P);
 %% ffmpeg -framerate <check fps in octave output> -i frames/f%04d.png -c:v libx264 -pix_fmt yuv420p stone.mp4
