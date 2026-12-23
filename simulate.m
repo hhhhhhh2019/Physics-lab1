@@ -1,5 +1,7 @@
 function simulate(P)
+  tic;
   [t, S] = integrate(P);
+  printf('Время интегрирования: %.3f с\n', toc);
   render_frames(t, S, P);
 end
 
@@ -189,26 +191,40 @@ function [phi, w] = make_quad(kind, N)
 end
 
 
+function P = param_washer_default(P)
+  P.h = 0.055;
+  P.r = 0.0625;
+  P.m = 19.96;
+  P.Iz = 0.19;
+  P.mu0  = 0.01;
+  P.beta = 0.12;
+  P.gamma = 0.3;
+  P.uref = 1;
+end
+
+function P = param_populate_quad(P, kind, N)
+  [P.phi_quad, P.w_quad] = make_quad(kind, N);
+end
+
+
 P = struct();
-P.S0 = [0, 0, 0, 2, 0, 2]; # x, y, a, vx, vy, va
-P.h = 0.055;
-P.dt0 = 0.01;
-P.max_time = 50;
-P.min_dt = 0.001;
-P.min_v = 0.001;
-P.tol = 1e-6;
-[P.phi_quad, P.w_quad] = make_quad('simp', 128);
-P.r = 0.0625;
-P.m = 19.96;
 P.g = 9.81;
-P.Iz = 0.19;
-P.mu0  = 0.01;
-P.beta = 0.12;
-P.gamma = 0.3;
-P.uref = 1;
+
+P.dt0 = 0.001;
+P.max_time = 50;
+P.min_dt = 0.00001;
+P.min_v = 0.001;
+P.tol = 1e-12;
+
+P = param_washer_default(P);
+P = param_populate_quad(P, 'simp', 128);
+
+P.S0 = [0, 0, 0, 2, 0, 2]; # x, y, a, vx, vy, va
+
 P.frames_dir = "frames";
-P.num_frames = 100;
+P.num_frames = 800;
 P.frame_size = [1500, 200];
 
+printf("\n");
 simulate(P);
 %% ffmpeg -framerate <check fps in octave output> -i frames/f%04d.png -c:v libx264 -pix_fmt yuv420p stone.mp4
