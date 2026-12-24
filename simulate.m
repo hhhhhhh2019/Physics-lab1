@@ -271,7 +271,7 @@ function [Fv, Fn, Mz] = quad_referce(v, om, P)
 
   for i = 1:numel(edges)-1
     Fv = Fv + quadgk(@(phi) calc_Fv(phi, v, om, P), edges(i), edges(i+1), opts{:});
-    Fn = Fn + quadgk(@(phi) calc_Fv(phi, v, om, P), edges(i), edges(i+1), opts{:});
+    Fn = Fn + quadgk(@(phi) calc_Fn(phi, v, om, P), edges(i), edges(i+1), opts{:});
     Mz = Mz + quadgk(@(phi) calc_Mz(phi, v, om, P), edges(i), edges(i+1), opts{:});
   end
 end
@@ -287,14 +287,17 @@ function quad_errors()
   [Fv_ref, Fn_ref, Mz_ref] = quad_referce(v, om, P);
 
   for kind = {"trap", "simp", "gl"}
-    for N = 1:100
+    for N = 1:20
       P.quad_kind = kind{1};
       P.quad_N = N;
       P = param_populate_quad(P);
 
       [Fv, Fn, Mz] = ring_forces(v, om, P);
 
-      error = (sumsq(Fv - Fv_ref) + sumsq(Fn - Fn_ref) + sumsq(Mz - Mz_ref)) / P.quad_N;
+      eFv = abs(Fv - Fv_ref) / abs(Fv_ref);
+      eFn = abs(Fn - Fn_ref) / abs(Fn_ref);
+      eMz = abs(Mz - Mz_ref) / abs(Mz_ref);
+      error = eFv + eFn + eMz;
 
       printf("%s %d %f\n", P.quad_kind, P.quad_N, error);
     end
@@ -314,7 +317,7 @@ P.min_v = 0.0001;
 P.tol = 1e-7;
 
 P.quad_N = 128;
-P.quad_kind = 'simp';
+P.quad_kind = 'trap';
 
 P = param_washer_default(P);
 P = param_populate_quad(P);
