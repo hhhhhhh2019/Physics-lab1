@@ -163,8 +163,6 @@ function fps = render_frames(t, S, P)
 
   tl = linspace(0, t(end), P.num_frames);
 
-  printf("\nall time: %f, dt: %f, fps: %f\n", t(end), t(end)/P.num_frames, P.num_frames/t(end));
-
   xl = interp1(t, S(:,1), tl);
   yl = interp1(t, S(:,2), tl);
   al = interp1(t, S(:,3), tl);
@@ -178,13 +176,13 @@ function fps = render_frames(t, S, P)
   ## set(fig, 'visible', 'off');
   set(fig, 'paperunits', 'inches', 'papersize', P.frame_size / dpi, 'paperposition', [0, 0, P.frame_size / dpi]);
 
+  params_text = sprintf("\\mu_0 = %g, \\beta = %g, \\gamma = %g", P.mu0, P.beta, P.gamma);
+
   for k = 1:P.num_frames
     clf; hold on;
-    ## printf("%d\n", k);
 
     axis equal;
     xlim(xlimv); ylim(ylimv);
-    ## axis off;
     box on;
     set(gca, 'tickdir', 'in');
     set(gca, 'xaxislocation', 'bottom', 'yaxislocation', 'left');
@@ -196,6 +194,16 @@ function fps = render_frames(t, S, P)
 
     plot(xl(k) + P.r*cos(th), yl(k) + P.r*sin(th), '-', 'color', [0.2 0.3 0.8]);
     plot([xl(k) xl(k) + P.r*cos(al(k))], [yl(k) yl(k) + P.r*sin(al(k))], '-', 'color', [0.2 0.3 0.8]);
+
+    text(0.02, 0.98, params_text, ...
+         'units', 'normalized', ...
+         'horizontalalignment', 'left', ...
+         'verticalalignment', 'top', ...
+         'fontsize', 10, ...
+         'fontname', 'monospace', ...
+         'backgroundcolor', [1 1 1], ...
+         'edgecolor', [0.7 0.7 0.7], ...
+         'margin', 4);
 
     print(fig, '-dpng', sprintf('-r%d', dpi), sprintf('%s/f%04d.png', fdir, k));
     hold off;
@@ -357,4 +365,4 @@ P.frame_size = [1000, 200];
 
 printf("\n");
 simulate(P);
-%% ffmpeg -i frames/f%04d.png -vf "pad=3002:800:0:0:black,format=yuv420p" -crf 16 -movflags +faststart -r 60 -framerate <fps> stone.mp4
+%% ffmpeg -i frames/f%04d.png -vf "format=yuv420p" -crf 16 -movflags +faststart -r 60 -framerate <fps> stone.mp4
