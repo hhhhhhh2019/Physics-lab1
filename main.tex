@@ -18,116 +18,129 @@
 \begin{document}
 
 \begin{frame}
-	\titlepage{}
+  \titlepage{}
 \end{frame}
 
 \begin{frame}{Не предполагается к показу}
-	Есть лед, на нем скользящая и вращающаяся шайба. Шайба контактирует со льдом лишь узкой полоской.
+  Есть лед, на нем скользящая и вращающаяся шайба. Шайба контактирует со льдом лишь узкой полоской.
 
-	Т.к. шайба не плоская, центр масс имеет некоторую высоту, поэтому трение об лед наклоняет шайбу, из-за чего давление становиться неравномерным.
-	Да и из-за вращения шайбы скорость ее точек разные, поэтому трение считается вообще как-то ненормально.
+  Т.к. шайба не плоская, центр масс имеет некоторую высоту, поэтому трение об лед наклоняет шайбу, из-за чего давление становиться неравномерным.
+  Да и из-за вращения шайбы скорость ее точек разные, поэтому трение считается вообще как-то ненормально.
 
-	А еще трение передней и задней частями шайбы отличаются, так как шайба сама немного царапает лед, лед немного плавиться и т.п. Тут точного понимания какое именно трение будет нету, так как количество факторов невероятно огромно.
+  А еще трение передней и задней частями шайбы отличаются, так как шайба сама немного царапает лед, лед немного плавиться и т.п. Тут точного понимания какое именно трение будет нету, так как количество факторов невероятно огромно.
 
-	Детально рассказывать не буду так как это долго и не интересно, просто жонглирование формулами.
+  Детально рассказывать не буду так как это долго и не интересно, просто жонглирование формулами.
 \end{frame}
 
 \begin{frame}
-	\begin{columns}
-		\begin{column}{0.5\textwidth}
-			\centering
-			\begin{tikzpicture}[
-					scale=1.6,
-					line cap=round,
-					line join=round,
-					baseline=0
-				]
+  \begin{columns}
+    \begin{column}{0.5\textwidth}
+      \centering
+      \begin{tikzpicture}[
+        scale=1.6,
+        line cap=round,
+        line join=round,
+        baseline=0
+        ]
 
-				\def\xRad{1.25};
-				\def\yRad{0.5};
-				\def\height{0.75};
-				\def\sxRad{\xRad*0.5};
-				\def\syRad{\yRad*0.5};
+        \def\xRad{1.25};
+        \def\yRad{0.5};
+        \def\height{0.75};
+        \def\sxRad{\xRad*0.5};
+        \def\syRad{\yRad*0.5};
 
-				\draw (0,0) ellipse ({\xRad} and {\yRad});
+        \draw (0,0) ellipse ({\xRad} and {\yRad});
 
-				\draw          (-\xRad,-\height) arc[start angle = 180, end angle = 360, x radius = \xRad, y radius = \yRad];
-				\draw [dashed] (-\xRad,-\height) arc[start angle = 180, end angle =   0, x radius = \xRad, y radius = \yRad];
+        \draw          (-\xRad,-\height) arc[start angle = 180, end angle = 360, x radius = \xRad, y radius = \yRad];
+        \draw [dashed] (-\xRad,-\height) arc[start angle = 180, end angle =   0, x radius = \xRad, y radius = \yRad];
 
-				\draw [dashed] (0,-\height-0.1) ellipse ({\sxRad} and {\syRad});
+        \draw [dashed] (0,-\height-0.1) ellipse ({\sxRad} and {\syRad});
 
-				\draw (-\xRad, 0) -- (-\xRad, -\height);
-				\draw (\xRad, 0) -- (\xRad, -\height);
+        \draw (-\xRad, 0) -- (-\xRad, -\height);
+        \draw (\xRad, 0) -- (\xRad, -\height);
 
-				\draw [->, red, very thick] (0, -\height-\yRad-0.25) arc[start angle = 270, end angle = 380, x radius = \xRad+0.25, y radius = \yRad+0.25];
+        \draw [->, red, very thick] (0, -\height-\yRad-0.25) arc[start angle = 270, end angle = 380, x radius = \xRad+0.25, y radius = \yRad+0.25];
 
-				\draw [->, blue, very thick] (0, -\height/2) -- (2, -\height/2);
-			\end{tikzpicture}
-		\end{column}
+        \draw [->, blue, very thick] (0, -\height/2) -- (2, -\height/2);
+      \end{tikzpicture}
+    \end{column}
 
-		\begin{column}{0.5\textwidth}
-			\centering
-			\begin{tikzpicture}[
-					scale=1.6,
-					line cap=round,
-					line join=round,
-					baseline=0
-				]
+    \begin{column}{0.5\textwidth}
+      \centering
+      \begin{tikzpicture}[
+        scale=1.6,
+        line cap=round,
+        line join=round,
+        baseline=0
+        ]
 
-				\def\xRad{1.25};
-				\def\yRad{0.5};
-				\def\height{0.75};
-				\def\sxRad{\xRad*0.5};
-				\def\syRad{\yRad*0.5};
+        \def\xRad{1.25};
+        \def\yRad{0.5};
+        \def\height{0.75};
+        \def\sxRad{\xRad*0.5};
+        \def\syRad{\yRad*0.5};
 
-				\draw (-\xRad, 0) rectangle (\xRad, -\height);
-				\draw (\sxRad, -\height) -- (\sxRad, -\height-0.1);
-				\draw (-\sxRad, -\height) -- (-\sxRad, -\height-0.1);
-			\end{tikzpicture}
-		\end{column}
-	\end{columns}
+        \draw (-\xRad, 0) rectangle (\xRad, -\height);
+        \draw (\sxRad, -\height) -- (\sxRad, -\height-0.1);
+        \draw (-\sxRad, -\height) -- (-\sxRad, -\height-0.1);
+      \end{tikzpicture}
+    \end{column}
+  \end{columns}
 \end{frame}
 
 \begin{frame}{Что мы считаем}
-	\begin{gather*}
-		p(\varphi) = \frac{m g}{2 \pi r}\left(1 + \frac{2 \mu_0 h}{r} \cos \varphi \right)
-		\\
-		\mu (\varphi, u) = \mu_0 \left( \frac{1}{u} \right)^{\gamma} (1 - \beta \cos \varphi)
-		\\
-		\mathbf{F}_{\text{т}} = -\int_{0}^{2\pi}{\mu p \vec{e}_\tau(\varphi) r d\varphi}
-		\\
-		\mathbf{M}_z = -\int_{0}^{2\pi}{\mu p r^2 d\varphi}
-		\\
-		\vec{e}_\tau(\varphi) \text{ --- } \text{касательная к точке}
-		\\
-		(\ddot{x}, \ddot{y}) = \mathbf{F}_{\text{т}} / m;
-		\ddot{\alpha} = \mathbf{M}_{\text{z}} / \mathbf{I}_{\text{z}}
-	\end{gather*}
+  \begin{gather*}
+    p(\varphi) = \frac{m g}{2 \pi r}\left(1 + \frac{2 \mu_0 h}{r} \cos \varphi \right)
+    \\
+    \mu (\varphi, u) = \mu_0 \left( \frac{1}{u} \right)^{\gamma} (1 - \beta \cos \varphi)
+    \\
+    \mathbf{F}_{\text{т}} = -\int_{0}^{2\pi}{\mu p \vec{e}_\tau(\varphi) r d\varphi}
+    \\
+    \mathbf{M}_z = -\int_{0}^{2\pi}{\mu p r^2 d\varphi}
+    \\
+    \vec{e}_\tau(\varphi) \text{ --- } \text{касательная к точке}
+    \\
+    (\ddot{x}, \ddot{y}) = \mathbf{F}_{\text{т}} / m;
+    \ddot{\alpha} = \mathbf{M}_{\text{z}} / \mathbf{I}_{\text{z}}
+  \end{gather*}
 
-	где $\alpha$ - угол поворота шайбы, $\varphi$ - угол точки по направлению движения, r - радиус кольца касания, $\beta$ - параметр асимметрии, $\gamma$ - коэф. зависимости терния от скорости.
+  где $\alpha$ - угол поворота шайбы, $\varphi$ - угол точки по направлению движения, r - радиус кольца касания, $\beta$ - параметр асимметрии, $\gamma$ - коэф. зависимости терния от скорости.
 \end{frame}
 
 \begin{frame}{Использованные квадратуры}
-	\item Трапеция
-	\[
-		\varphi_i = \frac{2 \pi i}{N}
-		\quad
-		w_i = \frac{2 \pi}{N}
-	\]
+\item Трапеция
+  \[
+    \varphi_i = \frac{2 \pi i}{N}
+    \quad
+    w_i = \frac{2 \pi}{N}
+  \]
 
-	\item Симпсона(только для четных N)
-	\[
-		\varphi_i = \frac{2 \pi i}{N}
-		\quad
-		\{w_i\} = \frac{2 \pi}{3 N} \{1, 4, 2, 4, 2, ..., 1\}
-	\]
+\item Симпсона(только для четных N)
+  \[
+    \varphi_i = \frac{2 \pi i}{N}
+    \quad
+    \{w_i\} = \frac{2 \pi}{3 N} \{1, 4, 2, 4, 2, ..., 1\}
+  \]
 
-	\item Гаусса–Лежандра
-	\[
-      \varphi_i \text{ -- корни } P_N
-      \quad
-      w_i = \frac{2}{(1 - x_i^2)(P'_N(x_i))^2}
-	\]
+\item Гаусса–Лежандра
+  \[
+    \varphi_i \text{ -- корни } P_N
+    \quad
+    w_i = \frac{2}{(1 - x_i^2)(P'_N(x_i))^2}
+  \]
+\end{frame}
+
+\begin{frame}{Сравение квадратур}
+  В качестве эталона использовался quadgk из gnu octave с параметрами 'AbsTol', 1e-13, 'RelTol', 1e-13, 'MaxIntervalCount', 2e5. v = 1 $\frac{\text{м}}{\text{с}}$, $\omega$ = 15 $\frac{\text{рад}}{\text{с}}$
+
+  \begin{figure}
+    \centering
+    \includegraphics[
+      width=\textwidth,
+      height=0.72\textheight,
+      keepaspectratio
+    ]{quadr.pdf}
+  \end{figure}
 \end{frame}
 
 \end{document}

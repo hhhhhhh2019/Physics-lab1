@@ -1,4 +1,6 @@
 function simulate(P)
+  if ~exist(P.result_dir,'dir'), mkdir(P.result_dir); end
+
   tic;
   [t, S] = integrate(P);
   time_integrate = toc;
@@ -8,12 +10,13 @@ function simulate(P)
   fprintf(fid, "Квадратура: %s %d\n", P.quad_kind, P.quad_N);
   fprintf(fid, "Время интегрирования: %f с\n", time_integrate);
   fprintf(fid, "Отклонение от прямой: %f\n", S(end,2));
-  fprintf(fid, "fps: %f\n", fps);
-  fclose(fid);
 
   tic;
-  render_frames(t, S, P);
+  fps = render_frames(t, S, P);
   printf('Время рендера: %.3f с\n', toc);
+
+  fprintf(fid, "fps: %f\n", fps);
+  fclose(fid);
 end
 
 
@@ -157,7 +160,6 @@ end
 
 function fps = render_frames(t, S, P)
   fdir = P.result_dir;
-  if ~exist(fdir,'dir'), mkdir(fdir); end
 
   tl = linspace(0, t(end), P.num_frames);
 
@@ -280,16 +282,25 @@ end
 
 function quad_errors()
   v = 1;
-  om = 1;
+  om = 15;
 
   P = struct();
   P.g = 9.81;
   P = param_washer_default(P);
 
+  n = 100;
+  Nl = 1:n;
+  errors = struct();
+  errors = struct(
+               "trap", zeros(1, n),
+               "simp", zeros(1, n),
+               "gl",   zeros(1, n)
+             );
+
   [Fv_ref, Fn_ref, Mz_ref] = quad_referce(v, om, P);
 
   for kind = {"trap", "simp", "gl"}
-    for N = 1:20
+    for N = Nl
       P.quad_kind = kind{1};
       P.quad_N = N;
       P = param_populate_quad(P);
@@ -301,9 +312,23 @@ function quad_errors()
       eMz = abs(Mz - Mz_ref) / abs(Mz_ref);
       error = eFv + eFn + eMz;
 
+      errors.(P.quad_kind)(N) = error;
+
       printf("%s %d %f\n", P.quad_kind, P.quad_N, error);
     end
   end
+
+  w = 12;
+  h = 7.5;
+  fig = figure("visible", "off");
+  hold on;
+  grid on;
+  plot(Nl, errors.("trap"), 'r');
+  plot(Nl, errors.("simp"), 'g');
+  plot(Nl, errors.("gl"), 'b');
+  legend({"Трапеции", "Симпсон", "Гаусс-Лежандр"}, "FontSize", 8, "location", "northeast");
+  set(fig, "PaperUnits", "centimeters", "PaperSize", [w, h], "PaperPosition", [0, 0, w, h]);
+  print(fig, '-dpdf', "quadr");
 end
 
 quad_errors();
