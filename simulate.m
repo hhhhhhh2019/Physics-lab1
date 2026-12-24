@@ -40,11 +40,7 @@ function [t, S] = integrate(P)
   end
 end
 
-%% Fv - компонента по направлению движения
-%% Fn - компонента перпендикулярная движению
-function [Fv, Fn, M] = ring_forces(v, va, P)
-  phi = P.phi_quad; w = P.w_quad;
-
+function Fv_q = calc_Fv(phi, v, va, P)
   s = sin(phi); c = cos(phi);
 
   ur = va * P.r;
@@ -55,9 +51,45 @@ function [Fv, Fn, M] = ring_forces(v, va, P)
   p = P.m * P.g / (2*pi * P.r) * (1 + 2 * P.mu0 * P.h / P.r * c);
   mu = P.mu0 * (P.uref ./ u).^P.gamma .* (1 - P.beta * c);
 
-  Fv = -P.r  * sum(w .* mu .* p .* uv ./ u);
-  Fn = -P.r  * sum(w .* mu .* p .* un ./ u);
-  M = -P.r^2 * sum(w .* mu .* p .* (-s .* uv + c .* un) ./ u);
+  Fv_q = -P.r * (mu .* p .* uv ./ u);
+end
+
+function Fn_q = calc_Fn(phi, v, va, P)
+  s = sin(phi); c = cos(phi);
+
+  ur = va * P.r;
+  uv = v - ur*s;
+  un =     ur*c;
+  u = hypot(uv, un);
+
+  p = P.m * P.g / (2*pi * P.r) * (1 + 2 * P.mu0 * P.h / P.r * c);
+  mu = P.mu0 * (P.uref ./ u).^P.gamma .* (1 - P.beta * c);
+
+  Fn_q = -P.r * (mu .* p .* un ./ u);
+end
+
+function Mz_q = calc_Mz(phi, v, va, P)
+  s = sin(phi); c = cos(phi);
+
+  ur = va * P.r;
+  uv = v - ur*s;
+  un =     ur*c;
+  u = hypot(uv, un);
+
+  p = P.m * P.g / (2*pi * P.r) * (1 + 2 * P.mu0 * P.h / P.r * c);
+  mu = P.mu0 * (P.uref ./ u).^P.gamma .* (1 - P.beta * c);
+
+  Mz_q = -P.r^2 * (mu .* p .* (-s .* uv + c .* un) ./ u);
+end
+
+%% Fv - компонента по направлению движения
+%% Fn - компонента перпендикулярная движению
+function [Fv, Fn, Mz] = ring_forces(v, va, P)
+  phi = P.phi_quad; w = P.w_quad;
+
+  Fv = sum(calc_Fv(phi, v, va, P) .* w);
+  Fn = sum(calc_Fn(phi, v, va, P) .* w);
+  Mz = sum(calc_Mz(phi, v, va, P) .* w);
 end
 
 function S1 = rk4_step(S, dt, P)
@@ -230,4 +262,4 @@ P.frame_size = [1500, 200];
 
 printf("\n");
 simulate(P);
-%% ffmpeg -framerate <check fps in octave output> -i frames/f%04d.png -c:v libx264 -pix_fmt yuv420p stone.mp4
+%% ffmpeg -i frames/f%04d.png -vf "pad=3002:800:0:0:black,format=yuv420p" -crf 16 -movflags +faststart -r 60 -framerate <fps> stone.mp4
