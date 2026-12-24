@@ -3,15 +3,17 @@ function simulate(P)
   [t, S] = integrate(P);
   time_integrate = toc;
   printf('Время интегрирования: %f с\n', time_integrate);
+
+  fid = fopen(sprintf("%s/result", P.result_dir), "w");
+  fprintf(fid, "Квадратура: %s %d\n", P.quad_kind, P.quad_N);
+  fprintf(fid, "Время интегрирования: %f с\n", time_integrate);
+  fprintf(fid, "Отклонение от прямой: %f\n", S(end,2));
+  fprintf(fid, "fps: %f\n", fps);
+  fclose(fid);
+
   tic;
   render_frames(t, S, P);
   printf('Время рендера: %.3f с\n', toc);
-
-  fid = fopen(sprintf("%s/result", P.result_dir));
-  fprintf(fid, "Квадратура: %s %d\n", P.quad_kind, P.quad_N);
-  fprintf(fid, 'Время интегрирования: %f с\n', time_integrate);
-  ## fprintf("Разница с эталоном: %.16d\n", sumsq(S - reference));
-  fclose(fid);
 end
 
 
@@ -153,7 +155,7 @@ function [xlimv, ylimv] = make_limits(xl, yl, P)
   ylimv = cy + [-h/2, h/2];
 end
 
-function render_frames(t, S, P)
+function fps = render_frames(t, S, P)
   fdir = P.result_dir;
   if ~exist(fdir,'dir'), mkdir(fdir); end
 
@@ -197,7 +199,7 @@ function render_frames(t, S, P)
     hold off;
   end
 
-  printf("\fps: %f\n", P.num_frames/t(end));
+  fps = P.num_frames/t(end);
 
   printf("\nrendering finised\n");
 end
@@ -244,7 +246,7 @@ function P = param_washer_default(P)
   P.m = 19.96;
   P.Iz = 0.19;
   P.mu0  = 0.01;
-  P.beta = 0.5;
+  P.beta = 0.75;
   P.gamma = 0.3;
   P.uref = 1;
 end
@@ -316,7 +318,7 @@ P.min_dt = 0.000001;
 P.min_v = 0.0001;
 P.tol = 1e-7;
 
-P.quad_N = 128;
+P.quad_N = 256;
 P.quad_kind = 'trap';
 
 P = param_washer_default(P);

@@ -88,7 +88,7 @@
 	\end{columns}
 \end{frame}
 
-\begin{frame}
+\begin{frame}{Что мы считаем}
 	\begin{gather*}
 		p(\varphi) = \frac{m g}{2 \pi r}\left(1 + \frac{2 \mu_0 h}{r} \cos \varphi \right)
 		\\
@@ -107,11 +107,27 @@
 	где $\alpha$ - угол поворота шайбы, $\varphi$ - угол точки по направлению движения, r - радиус кольца касания, $\beta$ - параметр асимметрии, $\gamma$ - коэф. зависимости терния от скорости.
 \end{frame}
 
-\begin{frame}
-	рассматривать будем 2 ситуации:
+\begin{frame}{Использованные квадратуры}
+	\item Трапеция
+	\[
+		\varphi_i = \frac{2 \pi i}{N}
+		\quad
+		w_i = \frac{2 \pi}{N}
+	\]
 
-	\item{Стакан} $\text{---}$ $\beta = 0$, $\gamma = 0$
-	\item{Камень на льду} $\text{---}$ $\beta = 0.5$, $\gamma = 0.35$
+	\item Симпсона(только для четных N)
+	\[
+		\varphi_i = \frac{2 \pi i}{N}
+		\quad
+		\{w_i\} = \frac{2 \pi}{3 N} \{1, 4, 2, 4, 2, ..., 1\}
+	\]
+
+	\item Гаусса–Лежандра
+	\[
+      \varphi_i \text{ -- корни } P_N
+      \quad
+      w_i = \frac{2}{(1 - x_i^2)(P'_N(x_i))^2}
+	\]
 \end{frame}
 
 \end{document}
