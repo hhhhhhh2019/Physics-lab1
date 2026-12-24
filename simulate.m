@@ -342,6 +342,47 @@ end
 quad_errors();
 
 
+function draw_tension()
+  N = 32;
+  R = 0.0625;
+
+  v = 1;
+  om = 15;
+  P = struct();
+  P.g = 9.81;
+  P = param_washer_default(P);
+  P.beta = 0.5;
+  P.r = R;
+
+  phi = linspace(0, 2*pi, N+1)(1:N);
+
+  Cl = linspace(0, 2*pi, 128);
+
+  fig = figure();
+  hold on;
+  axis equal;
+  axis off;
+
+  plot(cos(Cl)*R, sin(Cl)*R, '-', 'color', [0.2, 0.3, 0.8]);
+  plot([0; R*cos(0)], [0; R*sin(0)], '-', 'color', [0.2, 0.3, 0.8]);
+  plot([0; R*cos(0.5)], [0; R*sin(0.5)], '-', 'color', [0.2, 0.3, 0.8]);
+
+  Fv = calc_Fv(phi, v, om, P) * 0.1;
+  Fn = calc_Fn(phi, v, om, P) * 0.1;
+
+  x = R*cos(phi); y = R*sin(phi);
+
+  h = quiver(x, y, Fv, Fn, 0, 'color', [0.85, 0.2, 0.2], 'linewidth', 1.2);
+  set(h, 'maxheadsize', 0.1);
+
+  w = 10;
+  h = 10;
+  set(fig, "PaperUnits", "centimeters", "PaperSize", [w, h], "PaperPosition", [0, 0, w, h]);
+  print(fig, '-dpdf', "forces");
+end
+
+draw_tension();
+
 P = struct();
 P.g = 9.81;
 
@@ -365,4 +406,4 @@ P.frame_size = [1000, 200];
 
 printf("\n");
 simulate(P);
-%% ffmpeg -i frames/f%04d.png -vf "format=yuv420p" -crf 16 -movflags +faststart -r 60 -framerate <fps> stone.mp4
+ffmpeg -i frames/f%04d.png -vf "format=yuv420p" -crf 16 -movflags +faststart -r 60 -framerate <fps> stone.mp4
