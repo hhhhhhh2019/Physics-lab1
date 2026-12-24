@@ -232,6 +232,9 @@ function [phi, w] = make_quad(kind, N)
     otherwise
       error('make_quad: неизвестный kind = %s', kind);
   end
+
+  phi = phi(:).';
+  w   = w(:).';
 end
 
 
