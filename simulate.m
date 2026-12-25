@@ -172,8 +172,7 @@ function fps = render_frames(t, S, P)
   [xlimv, ylimv] = make_limits(xl, yl, P);
 
   dpi = 100;
-  fig = figure();
-  ## set(fig, 'visible', 'off');
+  fig = figure("visible", "off");
   set(fig, 'paperunits', 'inches', 'papersize', P.frame_size / dpi, 'paperposition', [0, 0, P.frame_size / dpi]);
 
   params_text = sprintf("\\mu_0 = %g, \\beta = %g, \\gamma = %g", P.mu0, P.beta, P.gamma);
@@ -256,7 +255,7 @@ function P = param_washer_default(P)
   P.m = 19.96;
   P.Iz = 0.19;
   P.mu0  = 0.01;
-  P.beta = 0.75;
+  P.beta = 0.5;
   P.gamma = 0.3;
   P.uref = 1;
 end
@@ -358,7 +357,7 @@ function draw_tension()
 
   Cl = linspace(0, 2*pi, 128);
 
-  fig = figure();
+  fig = figure("visible", "off");
   hold on;
   axis equal;
   axis off;
@@ -383,27 +382,62 @@ end
 
 draw_tension();
 
-P = struct();
-P.g = 9.81;
+function just_demonstration()
+  P = struct();
+  P.g = 9.81;
 
-P.dt0 = 0.0001;
-P.max_time = 50;
-P.min_dt = 0.000001;
-P.min_v = 0.0001;
-P.tol = 1e-7;
+  P.dt0 = 0.0001;
+  P.max_time = 50;
+  P.min_dt = 0.000001;
+  P.min_v = 0.0001;
+  P.tol = 1e-7;
 
-P.quad_N = 256;
-P.quad_kind = 'trap';
+  P.quad_N = 512;
+  P.quad_kind = 'trap';
 
-P = param_washer_default(P);
-P = param_populate_quad(P);
+  P = param_washer_default(P);
+  P = param_populate_quad(P);
 
-P.S0 = [0, 0, 0, 2, 0, 2]; # x, y, a, vx, vy, va
+  P.S0 = [0, 0, 0, 2, 0, 3]; # x, y, a, vx, vy, va
 
-P.result_dir = "frames";
-P.num_frames = 200;
-P.frame_size = [1000, 200];
+  P.result_dir = "simulation";
+  P.num_frames = 2000;
+  P.frame_size = [2000, 400];
 
-printf("\n");
-simulate(P);
-ffmpeg -i frames/f%04d.png -vf "format=yuv420p" -crf 16 -movflags +faststart -r 60 -framerate <fps> stone.mp4
+  printf("\n");
+  simulate(P);
+end
+
+just_demonstration();
+
+function get_round()
+  P = struct();
+  P.g = 9.81;
+
+  P.dt0 = 0.0001;
+  P.max_time = 50;
+  P.min_dt = 0.000001;
+  P.min_v = 0.0001;
+  P.tol = 1e-7;
+
+  P.quad_N = 256;
+  P.quad_kind = 'trap';
+
+  P = param_washer_default(P);
+  P = param_populate_quad(P);
+
+  alpha = -0.07;
+  v = 2;
+
+  P.S0 = [0, 0, 0, v * cos(alpha), v * sin(alpha), 3]; # x, y, a, vx, vy, va
+
+  P.result_dir = "get_round";
+  P.num_frames = 200;
+  P.frame_size = [1000, 200];
+
+  printf("\n");
+  simulate(P);
+end
+
+## get_round();
+% ffmpeg -i frames/f%04d.png -vf "format=yuv420p" -crf 16 -movflags +faststart -r 60 -framerate <fps> stone.mp4
