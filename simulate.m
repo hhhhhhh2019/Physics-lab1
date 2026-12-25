@@ -1,8 +1,10 @@
+1;
 function simulate(P)
   if ~exist(P.result_dir,'dir'), mkdir(P.result_dir); end
 
   tic;
   [t, S] = integrate(P);
+  fprintf('x = %.6f, y = %.6f, v=%6.f, omega = %.6f\n', S(end, 1), S(end,2), hypot(S(end,4), S(end,5)), abs(S(end,6)));
   time_integrate = toc;
   printf('Время интегрирования: %f с\n', time_integrate);
 
@@ -49,7 +51,7 @@ function [t, S] = integrate(P)
 
     dt = dt * min(2, max(0.5, fac));
 
-    if hypot(S(end,4), S(end,5)) < P.min_v
+    if hypot(S(end,4), S(end,5)) < P.min_v && abs(S(end,6)) < P.min_omega
       break;
     end
   end
@@ -62,11 +64,12 @@ function Fv_q = calc_Fv(phi, v, va, P)
   uv = v - ur*s;
   un =     ur*c;
   u = hypot(uv, un);
+  u_reg = hypot(u, P.us);
 
   p = P.m * P.g / (2*pi * P.r) * (1 + 2 * P.mu0 * P.h / P.r * c);
-  mu = P.mu0 * (P.uref ./ u).^P.gamma .* (1 - P.beta * c);
+  mu = P.mu0 * (P.uref ./ (u + P.us)).^P.gamma .* (1 - P.beta * c);
 
-  Fv_q = -P.r * (mu .* p .* uv ./ u);
+  Fv_q = -P.r * (mu .* p .* uv ./ u_reg);
 end
 
 function Fn_q = calc_Fn(phi, v, va, P)
@@ -76,11 +79,12 @@ function Fn_q = calc_Fn(phi, v, va, P)
   uv = v - ur*s;
   un =     ur*c;
   u = hypot(uv, un);
+  u_reg = hypot(u, P.us);
 
   p = P.m * P.g / (2*pi * P.r) * (1 + 2 * P.mu0 * P.h / P.r * c);
-  mu = P.mu0 * (P.uref ./ u).^P.gamma .* (1 - P.beta * c);
+  mu = P.mu0 * (P.uref ./ (u + P.us)).^P.gamma .* (1 - P.beta * c);
 
-  Fn_q = -P.r * (mu .* p .* un ./ u);
+  Fn_q = -P.r * (mu .* p .* un ./ u_reg);
 end
 
 function Mz_q = calc_Mz(phi, v, va, P)
@@ -90,11 +94,12 @@ function Mz_q = calc_Mz(phi, v, va, P)
   uv = v - ur*s;
   un =     ur*c;
   u = hypot(uv, un);
+  u_reg = hypot(u, P.us);
 
   p = P.m * P.g / (2*pi * P.r) * (1 + 2 * P.mu0 * P.h / P.r * c);
-  mu = P.mu0 * (P.uref ./ u).^P.gamma .* (1 - P.beta * c);
+  mu = P.mu0 * (P.uref ./ (u + P.us)).^P.gamma .* (1 - P.beta * c);
 
-  Mz_q = -P.r^2 * (mu .* p .* (-s .* uv + c .* un) ./ u);
+  Mz_q = -P.r^2 * (mu .* p .* (-s .* uv + c .* un) ./ u_reg);
 end
 
 %% Fv - компонента по направлению движения
@@ -259,6 +264,7 @@ function P = param_washer_default(P)
   P.beta = 0.5;
   P.gamma = 0.3;
   P.uref = 1;
+  P.us = 0.0001; % скорость регуляризации
 end
 
 function P = param_populate_quad(P)
@@ -391,6 +397,7 @@ function just_demonstration()
   P.max_time = 50;
   P.min_dt = 0.000001;
   P.min_v = 0.0001;
+  P.min_omega = 0.0001;
   P.tol = 1e-7;
 
   P.quad_N = 512;
@@ -433,8 +440,8 @@ function get_round()
   P.S0 = [0, 0, 0, v * cos(alpha), v * sin(alpha), 3]; # x, y, a, vx, vy, va
 
   P.result_dir = "get_round";
-  P.num_frames = 200;
-  P.frame_size = [1000, 200];
+  P.num_frames = 400;
+  P.frame_size = [1600, 320];
 
   printf("\n");
   simulate(P);
