@@ -398,7 +398,7 @@ P.quad_kind = 'trap';
 P = param_washer_default(P);
 P = param_populate_quad(P);
 
-P.S0 = [0, 0, 0, 2, 0, 3]; # x, y, a, vx, vy, va
+P.S0 = [0, 0, 0, 2, 0, 2]; # x, y, a, vx, vy, va
 
 P.result_dir = "frames";
 P.num_frames = 200;
