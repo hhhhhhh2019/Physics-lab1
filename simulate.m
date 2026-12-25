@@ -10,6 +10,7 @@ function simulate(P)
   fprintf(fid, "Квадратура: %s %d\n", P.quad_kind, P.quad_N);
   fprintf(fid, "Время интегрирования: %f с\n", time_integrate);
   fprintf(fid, "Отклонение от прямой: %f\n", S(end,2));
+  fflush(fid);
 
   tic;
   fps = render_frames(t, S, P);
